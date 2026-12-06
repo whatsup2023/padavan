@@ -61,7 +61,9 @@ local v2ray = {
 			tlsSettings = (server.tls == '1' or server.tls == '2') and 
 			{
 				allowInsecure = (server.insecure ~= "0") and true or false,
-				serverName=server.tls_host
+				serverName=server.tls_host,
+				fingerprint = "chrome",
+				alpn = {"h2","http/1.1"}
 			} or nil,
 
 		        tcpSettings = (server.transport == "tcp" and server.tls ~= '2') and {
