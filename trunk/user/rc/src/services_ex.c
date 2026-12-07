@@ -510,6 +510,29 @@ start_dns_dhcpd(int is_ap_mode)
          * was restarted without also restarting adbyby. We now include the
          * adbyby conf-dir directly here when APP_ADBYBY is compiled in, so
          * the Adbyby rules survive any dnsmasq restart. */
+        /* dnsmasq aborts the whole startup when a conf-file/conf-dir target
+         * does not exist. On a fresh flash the generators (URL filter,
+         * DoH blocklist, adbyby) have not run yet and create nothing, so
+         * the placeholders below must be materialised here, otherwise
+         * dnsmasq never starts and the router serves no DHCP at all. */
+        {
+                char opt_path[128];
+                FILE *optf;
+
+                snprintf(opt_path, sizeof(opt_path), "%s/url_filter.conf", storage_dir);
+                optf = fopen(opt_path, "a");
+                if (optf)
+                        fclose(optf);
+
+                snprintf(opt_path, sizeof(opt_path), "%s/doh_block.conf", storage_dir);
+                optf = fopen(opt_path, "a");
+                if (optf)
+                        fclose(optf);
+
+#if defined(APP_ADBYBY)
+                eval("/bin/mkdir", "-p", "/etc/storage/dnsmasq-adbyby.d");
+#endif
+        }
         fprintf(fp, "conf-file=%s/url_filter.conf\n", storage_dir);
 
         /* DoH/DoT blocklist (auto-generated when url_block_doh=1).

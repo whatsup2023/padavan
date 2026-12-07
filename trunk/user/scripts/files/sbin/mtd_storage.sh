@@ -466,6 +466,14 @@ EOF
 	for i in dnsmasq.conf hosts ; do
 		[ -f "$dir_storage/$i" ] && mv -n "$dir_storage/$i" "$dir_dnsmasq"
 	done
+	# dnsmasq refuses to start when a conf-file/conf-dir target is missing.
+	# These are only generated on demand, so seed empty placeholders while
+	# filling a fresh storage partition. (empty dirs are not kept by the
+	# tar save/restore, hence it is recreated on every boot by rc as well)
+	[ ! -d "$dir_storage/dnsmasq-adbyby.d" ] && mkdir -p -m 755 "$dir_storage/dnsmasq-adbyby.d"
+	for i in url_filter.conf doh_block.conf ; do
+		[ -f "$dir_dnsmasq/$i" ] || : > "$dir_dnsmasq/$i"
+	done
 	if [ ! -f "$user_dnsmasq_conf" ] ; then
 		cat > "$user_dnsmasq_conf" <<EOF
 # Custom user conf file for dnsmasq
